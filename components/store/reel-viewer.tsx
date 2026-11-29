@@ -15,7 +15,7 @@ function Icon({ children }: { children: React.ReactNode }) {
   );
 }
 
-// One reel at a time, full screen, with sound. Tap the video to pause it, swipe up or down (or use the
+// One reel at a time, full screen and silent. Tap the video to pause it, swipe up or down (or use the
 // arrows) for the next reel, and close it to return to the page. It is a native dialog, so Escape,
 // focus handling and the page behind being inert come from the browser.
 export function ReelViewer({ reels, start, onClose }: { reels: string[]; start: number; onClose: () => void }) {
@@ -23,7 +23,6 @@ export function ReelViewer({ reels, start, onClose }: { reels: string[]; start: 
   const video = useRef<HTMLVideoElement>(null);
   const touchStart = useRef<number | null>(null);
   const [index, setIndex] = useState(start);
-  const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const count = reels.length;
@@ -47,24 +46,15 @@ export function ReelViewer({ reels, start, onClose }: { reels: string[]; start: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Each reel starts from the beginning, with sound. A browser that refuses sound gets it muted instead.
+  // Each reel starts from the beginning. The video element is new for every reel, so it is muted again
+  // here: React doesn't always set `muted` on the element itself, and browsers only autoplay muted video.
   useEffect(() => {
     const element = video.current;
     if (!element) return;
     setProgress(0);
-    element.play().catch(() => {
-      element.muted = true;
-      setMuted(true);
-      element.play().catch(() => setPaused(true));
-    });
-    // Only a change of reel restarts playback.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    element.muted = true;
+    element.play().catch(() => setPaused(true));
   }, [index]);
-
-  // The video element is new for every reel, so the sound setting is applied again with each one.
-  useEffect(() => {
-    if (video.current) video.current.muted = muted;
-  }, [muted, index]);
 
   function togglePlay() {
     const element = video.current;
@@ -100,7 +90,7 @@ export function ReelViewer({ reels, start, onClose }: { reels: string[]; start: 
             key={index}
             ref={video}
             src={reels[index]}
-            muted={muted}
+            muted
             loop
             playsInline
             preload="auto"
@@ -138,19 +128,6 @@ export function ReelViewer({ reels, start, onClose }: { reels: string[]; start: 
             {index + 1} / {count}
           </p>
         )}
-
-        <button
-          type="button"
-          aria-label={muted ? "Turn sound on" : "Turn sound off"}
-          aria-pressed={muted}
-          onClick={() => setMuted((value) => !value)}
-          className={`${control} absolute bottom-6 right-4`}
-        >
-          <Icon>
-            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-            {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
-          </Icon>
-        </button>
 
         {count > 1 && (
           <div className="absolute right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-3 md:flex">
