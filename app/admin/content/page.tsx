@@ -4,12 +4,18 @@ import { requireAdmin } from "../../../lib/auth/session";
 import { hasUnpublishedChanges } from "../../../lib/cms/entries";
 import { ensureHomeEntry } from "../../../lib/cms/home";
 import { homeDefaults } from "../../../lib/content/landing";
-import { getProductChoices } from "../../../lib/shopify/catalog";
+import { getProductChoices, getShoppableCollections } from "../../../lib/shopify/catalog";
+import { orderCollections } from "../../../lib/shopify/collection-order";
 import { HomeForm } from "./home-form";
 
 export default async function AdminContent() {
   await requireAdmin();
-  const [entry, products] = await Promise.all([ensureHomeEntry(), getProductChoices()]);
+  const [entry, products, collections] = await Promise.all([
+    ensureHomeEntry(),
+    getProductChoices(),
+    getShoppableCollections(),
+  ]);
+  const categories = orderCollections(collections, entry.draft.categoryOrder).map(({ handle, title }) => ({ handle, title }));
   // A homepage saved before the stacks existed has no heading for them, so the editor offers the shipped one.
   const initial = {
     ...entry.draft,
@@ -28,7 +34,7 @@ export default async function AdminContent() {
         <PublishState live={live} changed={changed} />
         <p className="font-body text-body-md text-on-surface-variant">{status}</p>
       </div>
-      <HomeForm entry={{ id: entry.id, updatedAt: entry.updatedAt, live }} initial={initial} products={products} />
+      <HomeForm entry={{ id: entry.id, updatedAt: entry.updatedAt, live }} initial={initial} products={products} categories={categories} />
     </AdminShell>
   );
 }

@@ -32,6 +32,7 @@ export async function saveHome(_previous: HomeFormState, formData: FormData): Pr
     stacksTitle: readText(formData, "stacksTitle"),
     stacksBody: readText(formData, "stacksBody"),
     stacks: readJson(formData, "stacks"),
+    categoryOrder: readJson(formData, "categoryOrder"),
   });
   if (!content.success) return { error: firstIssue(content.error) };
 
@@ -87,7 +88,9 @@ const videoStatusResult = z.object({
   node: z
     .object({
       ...fileState,
-      sources: z.array(z.object({ url: z.string(), mimeType: z.string(), height: z.number().nullable() })),
+      sources: z.array(
+        z.object({ url: z.string(), mimeType: z.string(), width: z.number().nullable(), height: z.number().nullable() }),
+      ),
     })
     .nullable(),
 });
@@ -117,7 +120,7 @@ const FILE_CREATE = `mutation ($files: [FileCreateInput!]!) {
 
 const VIDEO_STATUS = `query ($id: ID!) {
   node(id: $id) {
-    ... on Video { fileStatus fileErrors { message } sources { url mimeType height } }
+    ... on Video { fileStatus fileErrors { message } sources { url mimeType width height } }
   }
 }`;
 

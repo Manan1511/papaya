@@ -1,10 +1,11 @@
-// Shrinks a video in the browser before it is uploaded: 720 lines on the short side, H.264 in an MP4,
-// no sound (the storefront plays every video muted). It uses the browser's own video encoder, so the
-// file never leaves the editor's machine and no server does the work. Browser-only.
+// Shrinks a video in the browser before it is uploaded: up to 1080 lines on the short side, H.264 in an
+// MP4 at high quality, with its sound (a reel opened full screen plays it). Shopify compresses the
+// upload again, so this one stays generous. It uses the browser's own video encoder, so the file never
+// leaves the editor's machine and no server does the work. Browser-only.
 
-const MAX_SHORT_SIDE = 720;
-// A file this small and this sharp is already light, so it goes up as it is.
-const LIGHT_ENOUGH_BYTES = 6 * 1024 * 1024;
+const MAX_SHORT_SIDE = 1080;
+// A file this small and no sharper than that is already light enough, so it goes up as it is.
+const LIGHT_ENOUGH_BYTES = 25 * 1024 * 1024;
 
 // `undecodable` means the browser can't read this video's format (older MPEG-4 files, for one), so it
 // could not be shrunk and `file` is the original.
@@ -15,7 +16,7 @@ export type Optimized = { file: File; changed: boolean; undecodable?: boolean };
 export async function optimizeVideo(file: File, onProgress: (fraction: number) => void): Promise<Optimized> {
   if (typeof VideoEncoder === "undefined") return { file, changed: false };
 
-  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, QUALITY_MEDIUM, canEncodeVideo } =
+  const { ALL_FORMATS, BlobSource, BufferTarget, Conversion, Input, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeVideo } =
     await import("mediabunny");
 
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -40,8 +41,8 @@ export async function optimizeVideo(file: File, onProgress: (fraction: number) =
     const conversion = await Conversion.init({
       input,
       output,
-      video: { ...size, codec: "avc", quality: QUALITY_MEDIUM, frameRate: 30 },
-      audio: { discard: true },
+      // The sound is carried over as it is.
+      video: { ...size, codec: "avc", quality: QUALITY_HIGH, frameRate: 30 },
     });
     if (!conversion.isValid) return { file, changed: false };
 

@@ -92,6 +92,9 @@ export type Stack = z.infer<typeof stackSchema>;
 
 export const homeContentSchema = z.object({
   heroVideo: videoAddress,
+  // Collection handles in the order the homepage shows them. A collection not listed follows the listed
+  // ones, so a new one still appears without touching this.
+  categoryOrder: z.array(z.string().min(1).max(255)).max(100).default([]),
   stacksTitle: z.string().trim().max(120).default(""),
   stacksBody: z.string().trim().max(300).default(""),
   stacks: z

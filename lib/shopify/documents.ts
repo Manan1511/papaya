@@ -223,6 +223,7 @@ export const PRODUCT_QUERY = /* GraphQL */ `
             sources {
               url
               mimeType
+              width
               height
             }
           }

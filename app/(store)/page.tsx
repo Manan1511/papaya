@@ -15,6 +15,7 @@ import { Icon } from "../../components/ui/icon";
 import { homeDefaults } from "../../lib/content/landing";
 import { getHomeContent } from "../../lib/cms/home";
 import { ALL_PRODUCTS_HANDLE, getCollectionPage, getShoppableCollections, getStackProducts } from "../../lib/shopify/catalog";
+import { orderCollections } from "../../lib/shopify/collection-order";
 import { stackPieces } from "../../lib/shopify/stack";
 
 // Tiles per row: two on a phone, with an odd one out given the first full row; two on a tablet; up to
@@ -31,8 +32,9 @@ export default async function Home() {
     getCollectionPage({ handle: ALL_PRODUCTS_HANDLE, sort: "best", filters: [] }),
   ]);
   const [bestSeller] = bestSelling?.products.nodes ?? [];
-  // The category bar lists every collection. The tiles further down show the first six.
-  const collections = shoppable.slice(0, 6);
+  // The category bar lists every collection, in the admin's order. The tiles further down show the first six.
+  const categories = orderCollections(shoppable, content.categoryOrder);
+  const collections = categories.slice(0, 6);
   // A stack shows only while at least one of its pieces is in the shop. If they can't be read, the
   // section is left out and the rest of the page still shows.
   const stackProducts = await getStackProducts(content.stacks.flatMap((stack) => stack.productIds)).catch(() => []);
@@ -45,7 +47,7 @@ export default async function Home() {
   return (
     <>
       {preview && <PreviewBanner path="/" />}
-      <CategoryBar collections={shoppable} />
+      <CategoryBar collections={categories} />
       <section className="relative isolate overflow-hidden">
         <div aria-hidden="true" className="beach-dots absolute inset-0 -z-10" />
         {/* The white wave sweeps from the upper left to the lower right over the dots. */}

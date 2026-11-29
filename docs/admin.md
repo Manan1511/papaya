@@ -27,7 +27,7 @@ Until `ADMIN_PASSWORD_HASH` is set, sign-in is off and the admin stays closed.
 
 From the top: the category bar, the hero, The Papaya Stack, the reels, the collection tiles and the closing tiles.
 
-The category bar needs no setup in the admin. It shows Shop All, then every Shopify collection that has products. Each collection gets a drawing picked from words in its name (necklace, earring, bracelet, ring, anklet, long, minimal or everyday). Any other collection shows its Shopify photo.
+The category bar shows Shop All, then every Shopify collection that has products. To change the order, open Content, move the categories up or down under Category bar, then publish. A new collection joins at the end by itself. Each collection gets a drawing picked from words in its name (necklace, earring, bracelet, ring, anklet, long, minimal or everyday). Any other collection shows its Shopify photo.
 
 ## The Papaya Stack
 

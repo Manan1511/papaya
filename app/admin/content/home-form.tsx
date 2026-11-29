@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CategoryOrderField } from "../../../components/admin/category-order-field";
 import { EntryActions, EntryMessage } from "../../../components/admin/entry-actions";
 import { Field, fieldClass, Panel } from "../../../components/admin/ui";
 import { ReelsField } from "../../../components/admin/reels-field";
@@ -17,10 +18,12 @@ export function HomeForm({
   entry,
   initial,
   products,
+  categories,
 }: {
   entry: { id: string; updatedAt: string; live: boolean };
   initial: HomeContent;
   products: ProductChoice[];
+  categories: { handle: string; title: string }[];
 }) {
   const [state, action, pending] = useActionState(saveHome, initialState);
   const updatedAt = state.updatedAt ?? entry.updatedAt;
@@ -29,6 +32,14 @@ export function HomeForm({
     <form action={action} className="space-y-6">
       <input type="hidden" name="id" value={entry.id} />
       <input type="hidden" name="updatedAt" value={updatedAt} />
+
+      <Panel title="Category bar">
+        <p className="font-body text-label-md text-on-surface-variant">
+          The order of the categories at the top of the homepage, after Shop All, and of the collection cards further
+          down. A new Shopify collection joins at the end by itself.
+        </p>
+        <CategoryOrderField initial={categories} />
+      </Panel>
 
       <Panel title="Hero">
         <VideoField initial={initial.heroVideo} />

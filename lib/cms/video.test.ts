@@ -23,6 +23,13 @@ describe("choosing the MP4 to play", () => {
     expect(pickMp4Url([mp4(360), mp4(1080), mp4(2160), mp4(720)])).toBe("https://cdn.example/720.mp4");
   });
 
+  it("measures a phone video by its width", () => {
+    const portrait = (width: number, height: number) => ({ ...mp4(height), width });
+    expect(pickMp4Url([portrait(270, 480), portrait(606, 1080), portrait(404, 720), portrait(1080, 1920)])).toBe(
+      "https://cdn.example/1080.mp4",
+    );
+  });
+
   it("falls back to the smallest MP4 when every size is larger", () => {
     expect(pickMp4Url([mp4(2160), mp4(1440)])).toBe("https://cdn.example/1440.mp4");
   });

@@ -9,6 +9,7 @@ export const homeDefaults: HomeContent = {
     "Jewellery with personality, crafted with love. Discover thoughtfully handcrafted pieces, playful details and unexpected combinations designed to make every look your own.",
   collectionsTitle: "Shop by collection",
   collectionsBody: "Pick a collection and find your next favourite piece.",
+  categoryOrder: [],
   stacksTitle: "The Papaya Stack",
   stacksBody: "Necklaces layered and styled together. Shop the whole look in one go.",
   stacks: [],

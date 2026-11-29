@@ -81,7 +81,9 @@ export const productDetail = productSummary.extend({
       z.object({
         image: image.nullable().optional(),
         previewImage: image.nullable().optional(),
-        sources: z.array(z.object({ url: z.string(), mimeType: z.string(), height: z.number().nullable() })).optional(),
+        sources: z
+          .array(z.object({ url: z.string(), mimeType: z.string(), width: z.number().nullable(), height: z.number().nullable() }))
+          .optional(),
       }),
     ),
   }),
