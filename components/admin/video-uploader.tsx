@@ -10,7 +10,7 @@ import { POLL_MS, sendToShopify, UploadProgress, wait } from "./upload";
 
 // About three minutes. Longer videos can be checked again from the editor.
 const MAX_POLLS = 90;
-const HINT = "MP4, WebM or MOV. Large videos are shrunk automatically before they upload. Keep it short so the page loads quickly.";
+const HINT = "MP4, WebM or MOV. Sound is removed and large videos are shrunk automatically before they upload. Keep it short so the page loads quickly.";
 
 function isSecureLink(value: string): boolean {
   try {
@@ -54,6 +54,7 @@ export function VideoUploader({
       setMessage("Optimizing the video… 0%");
       let file = original;
       let undecodable = false;
+      let soundKept = false;
       try {
         const result = await optimizeVideo(original, (done) => {
           setProgress(done);
@@ -61,8 +62,10 @@ export function VideoUploader({
         });
         file = result.file;
         undecodable = result.undecodable === true;
+        soundKept = result.soundKept === true;
       } catch {
-        // Optimizing is a bonus. Fall through and send the original if it fits.
+        // Fall through and send the original if it fits, and say its sound may still be there.
+        soundKept = true;
       }
       const tooBig = validateVideoUpload({ mimeType: file.type, size: file.size });
       if (tooBig) {
@@ -94,7 +97,8 @@ export function VideoUploader({
         const status = await checkVideo(registered.fileId);
         if (status.state === "ready") {
           onReady(status.url);
-          return setMessage("Video ready. Save the draft or publish to keep it.");
+          const sound = soundKept ? " Its sound couldn't be removed in this browser." : "";
+          return setMessage(`Video ready. Save the draft or publish to keep it.${sound}`);
         }
         if (status.state === "failed") return setMessage(status.message);
       }
