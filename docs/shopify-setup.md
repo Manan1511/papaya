@@ -108,11 +108,20 @@ Shopify tells the site when products or collections change, so cached pages refr
 2. Set the address to `https://<your-site>/api/revalidate`. Shopify only delivers to HTTPS, so use a deploy preview or a tunnel during development.
 3. Copy the webhook's signing secret to `SHOPIFY_WEBHOOK_SECRET` in `.env.local`. The route rejects any request that fails this check.
 
+## Customer sign-in
+
+Shoppers sign in or sign up on Shopify's page with an emailed one-time code, and see their orders at `/account`.
+
+1. Settings, then Customer accounts: use customer accounts, not legacy accounts.
+2. Headless channel, the storefront, Customer Account API: client type **Confidential**. Callback URL `https://papaya.buzz/account/callback`, logout URL `https://papaya.buzz/account`. Allow reading customer details and orders.
+3. Set `SHOPIFY_CUSTOMER_CLIENT_ID` and `SHOPIFY_CUSTOMER_CLIENT_SECRET` in `.env.local` and on the host. `SESSION_SECRET` also seals the shopper's session.
+
+The sign-in and sign-out addresses are looked up from the store's domain, so nothing else is configured. Shopify doesn't allow a `localhost` callback, so a full sign-in works only on the deployed site. The callback and logout addresses come from `SITE_URL` in `lib/content/site.ts`; change both places together if the domain changes.
+
 ## Check before Phase 4c and Phase 7
 
 - **Protected customer data:** reading customer fields such as email and name needs Shopify approval. Not checked yet. Reviews and the newsletter depend on it.
 - **`read_all_orders`:** request it only if the 60-day window is not enough.
-- **Customer Account API callbacks:** add them in the Headless channel when accounts are built. Use a tunnel or deploy-preview URL.
 - **Payment gateway for India:** Razorpay, taken on the store's own checkout page. Setup is in `docs/razorpay.md`.
 
 ## Done when
