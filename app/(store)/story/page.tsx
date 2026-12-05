@@ -4,7 +4,11 @@ import { Container } from "../../../components/ui/container";
 import { Icon } from "../../../components/ui/icon";
 import { storyCopy } from "../../../lib/content/story";
 
-export const metadata = { title: "Our Story" };
+export const metadata = {
+  title: "Our Story",
+  description: "Meet Sneha and Asmita, the founders of Papaya, and the story behind the jewellery.",
+  alternates: { canonical: "/story" },
+};
 
 export default function StoryPage() {
   return (

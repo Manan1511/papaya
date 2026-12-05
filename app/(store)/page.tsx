@@ -25,6 +25,8 @@ function tileSpan(index: number, count: number): string {
   return `${lead ? "col-span-4" : "col-span-2"} ${lead ? "md:col-span-8" : "md:col-span-4"} lg:col-span-4`;
 }
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   const [{ content, preview }, shoppable, bestSelling] = await Promise.all([
     getHomeContent(),

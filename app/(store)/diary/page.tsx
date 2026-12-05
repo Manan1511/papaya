@@ -6,7 +6,11 @@ import { listPublished } from "../../../lib/cms/entries";
 import { diaryCategories, postKind } from "../../../lib/cms/model";
 import { firstParam } from "../../../lib/params";
 
-export const metadata = { title: "The Papaya Collective" };
+export const metadata = {
+  title: "The Papaya Collective",
+  description: "Style, travel and lifestyle notes from Papaya Jewellery.",
+  alternates: { canonical: "/diary" },
+};
 
 function filterLink(label: string, href: string, current: boolean) {
   return (

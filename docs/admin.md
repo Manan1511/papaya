@@ -41,10 +41,17 @@ Styled pictures on the homepage, in a carousel, that a shopper can buy as a set.
 
 Each stack gets its own page at `/stacks/<id>` with a Shop the Stack button, which adds one of each piece to the bag. A sold-out piece is left out, and a stack with no published pieces is hidden. The total is the sum of the product prices. For a bundle discount, create a discount code in Shopify.
 
+## Reviews and contact messages
+
+- Shoppers leave reviews on a product page. Each one waits under Reviews until you approve it. Only approved reviews show, with the name but never the email.
+- Messages from the contact form arrive under Inbox.
+- Both pages have a Wording on the site panel for titles, text and thank-you messages, and a switch to close the form.
+- Both are stored in Shopify as app metaobjects. Each visitor can send three of each in ten minutes.
+
 ## Known limits
 
 - The sign-in lockout (five wrong passwords, then 15 minutes) counts in memory, so each server instance keeps its own count. Move it to shared storage before launch.
 - There is one shared password, so the admin keeps no record of who made a change.
-- Reviews and the inbox aren't connected yet.
+- New contact messages and reviews send no email. Check Inbox and Reviews in the admin.
 - The homepage editor (Content) sets the hero video, the hero text, the collections heading and the two tiles. Video and picture uploads need the `read_files` and `write_files` Admin API scopes.
 - `proxy.ts` sends a visitor with no session cookie to the sign-in page before any admin page runs. It checks only that the cookie exists. Each page and action still verifies the session itself.

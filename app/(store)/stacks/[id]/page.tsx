@@ -20,7 +20,12 @@ async function findStack(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { stack } = await findStack(params);
   if (!stack) return {};
-  return { title: stack.title, openGraph: { images: [{ url: stack.image.url }] } };
+  return {
+    title: stack.title,
+    description: `${stack.title}: a styled Papaya jewellery stack you can buy together.`,
+    alternates: { canonical: `/stacks/${stack.id}` },
+    openGraph: { images: [{ url: stack.image.url }] },
+  };
 }
 
 export default async function StackPage({ params }: Props) {

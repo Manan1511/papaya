@@ -12,7 +12,8 @@ async function findPolicy(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const policy = await findPolicy(params);
-  return policy ? { title: policy.title } : {};
+  const { handle } = await params;
+  return policy ? { title: policy.title, alternates: { canonical: `/policies/${handle}` } } : {};
 }
 
 export default async function PolicyPage({ params }: { params: Params }) {

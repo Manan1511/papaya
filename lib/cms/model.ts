@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type FormsSettings, formsSettingsSchema } from "../forms";
 import { type ShippingSettings, shippingSettingsSchema } from "../shipping";
 import { type RichText, richTextSchema } from "./rich-text";
 
@@ -137,6 +138,15 @@ export const shippingKind: Kind<ShippingSettings> = {
   name: "store_settings",
   type: "$app:store_settings",
   schema: shippingSettingsSchema,
+};
+
+// The wording around the contact form and reviews, a second entry of the same type.
+export const FORMS_SLUG = "forms";
+
+export const formsKind: Kind<FormsSettings> = {
+  name: "store_settings",
+  type: "$app:store_settings",
+  schema: formsSettingsSchema,
 };
 
 // Roughly 200 words a minute, counted from the text in the body.

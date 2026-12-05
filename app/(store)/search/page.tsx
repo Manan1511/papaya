@@ -6,7 +6,8 @@ import { SearchField } from "../../../components/ui/search-field";
 import { searchProducts } from "../../../lib/shopify/catalog";
 import { firstParam } from "../../../lib/params";
 
-export const metadata = { title: "Search" };
+// Result pages are endless variations of the shop, so they are kept out of search engines.
+export const metadata = { title: "Search", robots: { index: false, follow: true } };
 
 const MAX_QUERY_LENGTH = 120;
 

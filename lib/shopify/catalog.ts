@@ -1,4 +1,5 @@
 import "server-only";
+import type { z } from "zod";
 import * as documents from "./documents";
 import type { ProductFilter, SortKey } from "./listing";
 import type { ListingParams } from "./listing";
@@ -132,6 +133,24 @@ export async function getStackProducts(ids: string[]): Promise<schemas.StackProd
 export async function getProductChoices(): Promise<schemas.ProductChoice[]> {
   const data = await storefront(documents.PRODUCT_CHOICES_QUERY, schemas.productChoicesResponse, {}, { tags: CATALOG_TAGS });
   return data.products.nodes;
+}
+
+export async function getSitemapProducts(): Promise<{ handle: string; updatedAt: string }[]> {
+  const all: { handle: string; updatedAt: string }[] = [];
+  let after: string | null = null;
+  // A sitemap holds 50,000 addresses; forty pages of 250 is well within it.
+  for (let turn = 0; turn < 40; turn++) {
+    const data: z.infer<typeof schemas.sitemapProductsResponse> = await storefront(
+      documents.SITEMAP_PRODUCTS_QUERY,
+      schemas.sitemapProductsResponse,
+      { after },
+      { tags: CATALOG_TAGS },
+    );
+    all.push(...data.products.nodes);
+    if (!data.products.pageInfo.hasNextPage) break;
+    after = data.products.pageInfo.endCursor;
+  }
+  return all;
 }
 
 // Shopper queries vary without limit, so they are never cached.

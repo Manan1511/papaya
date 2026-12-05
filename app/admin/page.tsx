@@ -79,9 +79,17 @@ export default async function AdminDashboard() {
         </div>
       </Panel>
 
-      <Panel title="Still to come">
+      <Panel title="From shoppers">
         <p className="font-body text-body-md text-on-surface-variant">
-          Reviews and messages appear here once shoppers can leave reviews and send the contact form.
+          Check{" "}
+          <Link href="/admin/reviews" className="link-underline text-primary">
+            Reviews
+          </Link>{" "}
+          for ones waiting to be approved, and{" "}
+          <Link href="/admin/inbox" className="link-underline text-primary">
+            Inbox
+          </Link>{" "}
+          for messages. Neither sends you an email.
         </p>
       </Panel>
     </AdminShell>

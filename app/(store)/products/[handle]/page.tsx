@@ -4,11 +4,16 @@ import { notFound } from "next/navigation";
 import { AddToBagForm } from "../../../../components/store/add-to-bag-form";
 import { ProductCard } from "../../../../components/store/product-card";
 import { ProductGallery } from "../../../../components/store/product-gallery";
+import { ReviewCard, Stars } from "../../../../components/store/review-card";
 import { ReviewDialog } from "../../../../components/store/review-dialog";
 import { Container } from "../../../../components/ui/container";
 import { Grid } from "../../../../components/ui/grid";
 import { formatPrice } from "../../../../lib/format";
+import { getFormsSettings } from "../../../../lib/cms/forms";
 import { getShippingSettings } from "../../../../lib/cms/shipping";
+import { SITE_NAME, SITE_URL } from "../../../../lib/content/site";
+import { averageRating } from "../../../../lib/forms";
+import { getApprovedReviews } from "../../../../lib/submissions";
 import { getProduct, getProductAttributes } from "../../../../lib/shopify/catalog";
 import { galleryItems } from "../../../../lib/shopify/gallery";
 
@@ -22,7 +27,10 @@ export async function generateMetadata({
   if (!product) return {};
   return {
     title: product.title,
-    description: product.description.slice(0, 160) || undefined,
+    description:
+      product.description.slice(0, 160) ||
+      `${product.title}${product.productType ? `, from Papaya's ${product.productType.toLowerCase()}` : ""}. Handcrafted jewellery shipped across India.`,
+    alternates: { canonical: `/products/${encodeURIComponent(handle)}` },
     openGraph: product.featuredImage ? { images: [{ url: product.featuredImage.url }] } : undefined,
   };
 }
@@ -39,25 +47,53 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
   const showCompare = Number(compareAt.amount) > Number(price.amount);
   const attributes = await getProductAttributes(product.id).catch(() => []);
   const freeFrom = await getShippingSettings().then((settings) => settings.freeFrom, () => null);
+  const [forms, allReviews] = await Promise.all([getFormsSettings(), getApprovedReviews()]);
+  const reviews = allReviews.filter((review) => review.product?.id === product.id);
+  const average = averageRating(reviews);
   const careTips = product.careTips?.value?.trim();
   const related = product.completeTheLook?.references.nodes ?? [];
 
   // JSON-LD for search engines. "<" is escaped so product text can't close the script tag.
-  const structuredData = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.description,
-    image: items.flatMap((item) => (item.kind === "image" ? [item.url] : [])),
-    offers: {
-      "@type": "Offer",
-      priceCurrency: price.currencyCode,
-      price: price.amount,
-      availability: product.availableForSale
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
+  const url = `${SITE_URL}/products/${encodeURIComponent(handle)}`;
+  const structuredData = JSON.stringify([
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.title,
+      description: product.description || undefined,
+      url,
+      brand: { "@type": "Brand", name: SITE_NAME },
+      image: items.flatMap((item) => (item.kind === "image" ? [item.url] : [])),
+      offers: {
+        "@type": "Offer",
+        url,
+        priceCurrency: price.currencyCode,
+        price: price.amount,
+        availability: product.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      },
+      // Only real, approved reviews are ever described to search engines.
+      ...(average !== null
+        ? {
+            aggregateRating: { "@type": "AggregateRating", ratingValue: average, reviewCount: reviews.length },
+            review: reviews.slice(0, 5).map((review) => ({
+              "@type": "Review",
+              author: { "@type": "Person", name: review.name },
+              reviewRating: { "@type": "Rating", ratingValue: review.rating },
+              reviewBody: review.body,
+            })),
+          }
+        : {}),
     },
-  }).replace(/</g, "\\u003c");
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { name: "Shop", item: `${SITE_URL}/shop` },
+        ...(collection ? [{ name: collection.title, item: `${SITE_URL}/collections/${collection.handle}` }] : []),
+        { name: product.title, item: url },
+      ].map((crumb, position) => ({ "@type": "ListItem", position: position + 1, ...crumb })),
+    },
+  ]).replace(/</g, "\\u003c");
 
   return (
     <Container className="space-y-xl py-lg">
@@ -149,11 +185,27 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
           <h2 id="product-reviews" className="font-headline text-headline-lg text-on-surface">
             Reviews
           </h2>
-          <ReviewDialog />
+          {forms.reviewsOpen && <ReviewDialog productId={product.id} thanks={forms.reviewThanks} />}
         </div>
-        <p className="font-body text-body-lg text-on-surface-variant">
-          No reviews yet. Approved reviews will appear here.
-        </p>
+        {average === null ? (
+          <p className="font-body text-body-lg text-on-surface-variant">No reviews of this piece yet.</p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <Stars rating={average} />
+              <p className="font-label text-label-md text-on-surface-variant">
+                {average} out of 5 from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+              </p>
+            </div>
+            <Grid>
+              {reviews.map((review) => (
+                <div key={review.id} className="col-span-4 md:col-span-4 lg:col-span-4">
+                  <ReviewCard review={review} />
+                </div>
+              ))}
+            </Grid>
+          </>
+        )}
       </section>
 
       {related.length > 0 && (

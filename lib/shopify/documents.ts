@@ -153,6 +153,22 @@ export const PRODUCT_CHOICES_QUERY = /* GraphQL */ `
   }
 `;
 
+// Every product's address, for the sitemap.
+export const SITEMAP_PRODUCTS_QUERY = /* GraphQL */ `
+  query SitemapProducts($after: String) {
+    products(first: 250, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        handle
+        updatedAt
+      }
+    }
+  }
+`;
+
 export const COLLECTIONS_QUERY = /* GraphQL */ `
   query Collections($first: Int!) {
     collections(first: $first) {

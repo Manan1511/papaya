@@ -6,7 +6,11 @@ import { Grid } from "../../../components/ui/grid";
 import { getListingFacets, getShopPage } from "../../../lib/shopify/catalog";
 import { listingToSearch, parseListing } from "../../../lib/shopify/listing";
 
-export const metadata = { title: "Shop" };
+export const metadata = {
+  title: "Shop",
+  description: "Shop handcrafted necklaces, earrings and bracelets from Papaya Jewellery. Prices in rupees, shipped across India.",
+  alternates: { canonical: "/shop" },
+};
 
 export default async function ShopPage({
   searchParams,

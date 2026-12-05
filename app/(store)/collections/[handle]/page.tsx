@@ -19,7 +19,9 @@ export async function generateMetadata({
   if (!page) return {};
   return {
     title: page.title,
-    description: page.description.slice(0, 160) || undefined,
+    description: page.description.slice(0, 160) || `Shop ${page.title} from Papaya Jewellery, shipped across India.`,
+    // Sorting and filtering make many addresses for one collection; this names the one to list.
+    alternates: { canonical: `/collections/${encodeURIComponent(handle)}` },
   };
 }
 

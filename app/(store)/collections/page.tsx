@@ -4,7 +4,11 @@ import { Container } from "../../../components/ui/container";
 import { Grid } from "../../../components/ui/grid";
 import { getCollections } from "../../../lib/shopify/catalog";
 
-export const metadata = { title: "Collections" };
+export const metadata = {
+  title: "Collections",
+  description: "Browse Papaya's jewellery collections: necklaces, earrings, bracelets and more.",
+  alternates: { canonical: "/collections" },
+};
 
 export default async function CollectionsPage() {
   const collections = await getCollections();

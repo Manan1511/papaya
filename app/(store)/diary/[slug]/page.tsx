@@ -24,7 +24,9 @@ async function loadPost(slug: string): Promise<{ preview: boolean; content: Post
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await loadPost(slug);
-  return post ? { title: post.content.title, description: post.content.excerpt } : {};
+  return post
+    ? { title: post.content.title, description: post.content.excerpt, alternates: { canonical: `/diary/${slug}` } }
+    : {};
 }
 
 export default async function DiaryPostPage({ params }: { params: Promise<{ slug: string }> }) {

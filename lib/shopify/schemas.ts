@@ -73,6 +73,10 @@ export const productChoicesResponse = z.object({
 });
 export type ProductChoice = z.infer<typeof productChoicesResponse>["products"]["nodes"][number];
 
+export const sitemapProductsResponse = z.object({
+  products: z.object({ pageInfo, nodes: z.array(z.object({ handle: z.string(), updatedAt: z.string() })) }),
+});
+
 export const productDetail = productSummary.extend({
   description: z.string(),
   // The product's photos and videos in the order set in Shopify. Other kinds of media come back empty.

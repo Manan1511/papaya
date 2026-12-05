@@ -20,7 +20,9 @@ async function loadPage(slug: string): Promise<{ preview: boolean; content: Page
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const page = await loadPage(slug);
-  return page ? { title: page.content.title, description: page.content.intro } : {};
+  return page
+    ? { title: page.content.title, description: page.content.intro, alternates: { canonical: `/pages/${slug}` } }
+    : {};
 }
 
 export default async function InfoPage({ params }: { params: Promise<{ slug: string }> }) {

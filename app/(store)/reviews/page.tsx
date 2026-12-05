@@ -1,46 +1,53 @@
-import { ReviewCard } from "../../../components/store/review-card";
-import { ReviewDialog } from "../../../components/store/review-dialog";
+import type { Metadata } from "next";
+import { ReviewCard, Stars } from "../../../components/store/review-card";
+import { ButtonLink } from "../../../components/ui/button";
 import { Container } from "../../../components/ui/container";
 import { Grid } from "../../../components/ui/grid";
-import { isDevPreview } from "../../../lib/content/dev";
-import { sampleReviews } from "../../../lib/content/reviews";
+import { getFormsSettings } from "../../../lib/cms/forms";
+import { averageRating } from "../../../lib/forms";
+import { getApprovedReviews } from "../../../lib/submissions";
 
-export const metadata = { title: "Reviews" };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getFormsSettings();
+  return {
+    title: "Reviews",
+    description: settings.reviewsIntro || "What shoppers say about Papaya jewellery.",
+    alternates: { canonical: "/reviews" },
+  };
+}
 
-export default function ReviewsPage() {
-  // Sample reviews appear only in development. Production shows the empty state until approved
-  // reviews exist (Phase 7).
-  const reviews = isDevPreview ? sampleReviews : [];
-  const average =
-    reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : null;
+export default async function ReviewsPage() {
+  const [settings, reviews] = await Promise.all([getFormsSettings(), getApprovedReviews()]);
+  const average = averageRating(reviews);
 
   return (
     <Container className="space-y-lg py-lg">
       <header className="space-y-4 text-center">
-        <h1 className="font-headline text-headline-xl text-primary">A wall of love</h1>
-        <p className="mx-auto max-w-2xl font-body text-body-lg text-on-surface-variant">
-          See how the community is shining bright with Papaya jewellery.
-        </p>
-        <div className="flex justify-center">
-          <ReviewDialog />
-        </div>
+        <h1 className="font-headline text-headline-xl text-primary">{settings.reviewsTitle}</h1>
+        <p className="mx-auto max-w-2xl font-body text-body-lg text-on-surface-variant">{settings.reviewsIntro}</p>
+        {settings.reviewsOpen && (
+          <div className="flex justify-center">
+            <ButtonLink href="/shop">Choose a piece to review</ButtonLink>
+          </div>
+        )}
       </header>
 
       {average === null ? (
-        <p className="text-center font-body text-body-lg text-on-surface-variant">
-          No reviews yet. Approved reviews will appear here.
-        </p>
+        <p className="text-center font-body text-body-lg text-on-surface-variant">{settings.reviewsEmpty}</p>
       ) : (
-        <p aria-live="polite" className="text-center font-label text-label-md text-on-surface-variant">
-          Average {average.toFixed(1)} out of 5 from {reviews.length} reviews
-        </p>
+        <div className="flex flex-col items-center gap-2">
+          <Stars rating={average} />
+          <p className="font-label text-label-md text-on-surface-variant">
+            Average {average} out of 5 from {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+          </p>
+        </div>
       )}
 
       {reviews.length > 0 && (
         <Grid>
           {reviews.map((review) => (
             <div key={review.id} className="col-span-4 md:col-span-4 lg:col-span-4">
-              <ReviewCard review={review} sample={isDevPreview} />
+              <ReviewCard review={review} showProduct />
             </div>
           ))}
         </Grid>
