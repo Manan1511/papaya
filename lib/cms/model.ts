@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type ShippingSettings, shippingSettingsSchema } from "../shipping";
 import { type RichText, richTextSchema } from "./rich-text";
 
 export const diaryCategories = ["Travel", "Style", "Lifestyle"] as const;
@@ -127,6 +128,15 @@ export const homeKind: Kind<HomeContent> = {
   name: "home_page",
   type: "$app:home_page",
   schema: homeContentSchema,
+};
+
+// The shipping charges are one entry too. Its shape is shared with checkout (lib/shipping.ts).
+export const SHIPPING_SLUG = "shipping";
+
+export const shippingKind: Kind<ShippingSettings> = {
+  name: "store_settings",
+  type: "$app:store_settings",
+  schema: shippingSettingsSchema,
 };
 
 // Roughly 200 words a minute, counted from the text in the body.

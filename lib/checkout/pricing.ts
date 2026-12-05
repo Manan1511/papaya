@@ -1,14 +1,6 @@
-import { FREE_SHIPPING_THRESHOLD_INR, SHIPPING_FEE_INR } from "../content/site";
 import { toPaise } from "../payments/money";
+import { type Destination, shippingCharge, type ShippingSettings } from "../shipping";
 import type { Cart } from "../shopify/schemas";
-
-export type ShippingRules = { feePaise: number; freeAbovePaise: number | null };
-
-// The store's shipping settings, in paise. Both settings are whole rupees.
-export const shippingRules: ShippingRules = {
-  feePaise: SHIPPING_FEE_INR * 100,
-  freeAbovePaise: FREE_SHIPPING_THRESHOLD_INR === null ? null : FREE_SHIPPING_THRESHOLD_INR * 100,
-};
 
 export type PricedBag = {
   lines: { variantId: string; quantity: number }[];
@@ -27,7 +19,7 @@ const MIN_CHARGE_PAISE = 100;
 
 // The amount to charge comes from the cart Shopify holds for this shopper, never from the browser.
 // Shopify has already applied the discount, so the discount is whatever it took off the subtotal.
-export function priceBag(cart: Cart, rules: ShippingRules): PriceResult {
+export function priceBag(cart: Cart, settings: ShippingSettings, destination?: Destination): PriceResult {
   if (cart.lines.nodes.length === 0) return { ok: false, message: "Your bag is empty." };
 
   const currencies = new Set([cart.cost.subtotalAmount.currencyCode, cart.cost.totalAmount.currencyCode]);
@@ -41,8 +33,7 @@ export function priceBag(cart: Cart, rules: ShippingRules): PriceResult {
   const subtotalPaise = toPaise(cart.cost.subtotalAmount.amount);
   const goodsPaise = toPaise(cart.cost.totalAmount.amount);
   const discountPaise = Math.max(0, subtotalPaise - goodsPaise);
-  const free = rules.freeAbovePaise !== null && subtotalPaise >= rules.freeAbovePaise;
-  const shippingPaise = free ? 0 : rules.feePaise;
+  const shippingPaise = shippingCharge(settings, subtotalPaise, destination);
   const totalPaise = goodsPaise + shippingPaise;
 
   if (totalPaise < MIN_CHARGE_PAISE) return { ok: false, message: "Your bag total is too low to check out." };

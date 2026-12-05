@@ -9,6 +9,7 @@ const sections = [
   { href: "/admin/content", label: "Content", icon: "edit" },
   { href: "/admin/diary", label: "Diary", icon: "draw" },
   { href: "/admin/pages", label: "Pages", icon: "insights" },
+  { href: "/admin/shipping", label: "Shipping", icon: "local_shipping" },
   { href: "/admin/reviews", label: "Reviews", icon: "star" },
   { href: "/admin/inbox", label: "Inbox", icon: "notifications" },
 ];

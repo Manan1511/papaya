@@ -16,7 +16,7 @@ const navLinks = [
 ];
 
 // The logo file has a white background, so it blends into the page with multiply.
-export function SiteHeader({ cart }: { cart: Cart | null }) {
+export function SiteHeader({ cart, freeFrom = null }: { cart: Cart | null; freeFrom?: number | null }) {
   return (
     <header className="sticky top-0 z-50 border-b border-outline-variant bg-surface">
       <Container className="flex h-16 items-center justify-between gap-2 min-[360px]:gap-4 md:h-20">
@@ -49,7 +49,7 @@ export function SiteHeader({ cart }: { cart: Cart | null }) {
             items={[
               { label: "Search", node: <SearchOverlay /> },
               { icon: "person", label: "Account", href: "/account" },
-              { label: "Bag", node: <CartDrawer cart={cart} /> },
+              { label: "Bag", node: <CartDrawer cart={cart} freeFrom={freeFrom} /> },
             ]}
           />
           <MobileNav links={navLinks} />

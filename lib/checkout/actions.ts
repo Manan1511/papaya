@@ -6,12 +6,13 @@ import { z } from "zod";
 import { fetchCart } from "../cart/cart";
 import { CART_COOKIE } from "../cart/cart-id";
 import { readCartId } from "../cart/session";
+import { getShippingSettings } from "../cms/shipping";
 import { getRazorpayConfig } from "../payments/config";
 import { createRazorpayOrder, razorpayOrderId, razorpayPaymentId } from "../payments/razorpay";
 import { verifyPaymentSignature } from "../payments/signature";
 import { FinalizeError, finalizePayment } from "./finalize";
 import { NotesTooLargeError, packNotes } from "./notes";
-import { priceBag, shippingRules } from "./pricing";
+import { priceBag } from "./pricing";
 import { checkoutFormSchema } from "./schema";
 
 export type StartPaymentResult =
@@ -44,11 +45,11 @@ export async function startPayment(input: unknown): Promise<StartPaymentResult> 
   const cart = cartId ? await fetchCart(cartId) : null;
   if (!cart) return { ok: false, error: "Your bag is empty." };
 
-  const priced = priceBag(cart, shippingRules);
+  const details = form.data;
+  const priced = priceBag(cart, await getShippingSettings(), { state: details.state, pin: details.pin });
   if (!priced.ok) return { ok: false, error: priced.message };
   const { bag } = priced;
 
-  const details = form.data;
   let notes: Record<string, string>;
   try {
     notes = packNotes({

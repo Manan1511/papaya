@@ -54,7 +54,14 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 // Collects the delivery address, then hands the payment to Razorpay's window. Nothing about prices
 // is sent from here: the server prices the bag itself.
-export function CheckoutForm({ totalLabel }: { totalLabel: string }) {
+export function CheckoutForm({
+  totalLabel,
+  onDestinationChange,
+}: {
+  totalLabel: string;
+  // Told the state and PIN as they are entered, so the total can show the right shipping.
+  onDestinationChange: (destination: { state: string; pin: string }) => void;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -132,7 +139,16 @@ export function CheckoutForm({ totalLabel }: { totalLabel: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+    <form
+      onSubmit={onSubmit}
+      // Changes from the fields bubble up to here, including a browser's autofill.
+      onChange={(event) => {
+        const data = new FormData(event.currentTarget);
+        onDestinationChange({ state: String(data.get("state") ?? ""), pin: String(data.get("pin") ?? "") });
+      }}
+      className="flex flex-col gap-5"
+      noValidate
+    >
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Full name" error={fieldErrors.name}>
           <Input name="name" autoComplete="name" required maxLength={60} disabled={busy} />

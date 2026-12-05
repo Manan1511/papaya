@@ -21,6 +21,8 @@ const DEFINITIONS = [
   { type: "$app:diary_post", name: "Diary post", fields: draftable },
   // The homepage: one entry with its live and draft copy, including the hero video address.
   { type: "$app:home_page", name: "Homepage", fields: draftable },
+  // Store-wide settings edited in the admin, such as the shipping charges.
+  { type: "$app:store_settings", name: "Store settings", fields: draftable },
   {
     type: "$app:review",
     name: "Review",

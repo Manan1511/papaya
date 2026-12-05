@@ -2,8 +2,10 @@ import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchCart } from "../cart/cart";
 import { readCartId } from "../cart/session";
+import { getShippingSettings } from "../cms/shipping";
 import { getRazorpayConfig } from "../payments/config";
 import { createRazorpayOrder } from "../payments/razorpay";
+import { shippingDefaults } from "../shipping";
 import type { Cart } from "../shopify/schemas";
 import { confirmPayment, startPayment } from "./actions";
 import { FinalizeError, finalizePayment } from "./finalize";
@@ -14,6 +16,7 @@ const cookieJar = vi.hoisted(() => ({ delete: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => cookieJar }));
 vi.mock("../cart/cart", () => ({ fetchCart: vi.fn() }));
 vi.mock("../cart/session", () => ({ readCartId: vi.fn() }));
+vi.mock("../cms/shipping", () => ({ getShippingSettings: vi.fn() }));
 vi.mock("../payments/config", () => ({ getRazorpayConfig: vi.fn() }));
 vi.mock("../payments/razorpay", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../payments/razorpay")>()),
@@ -71,6 +74,7 @@ beforeEach(() => {
   vi.mocked(getRazorpayConfig).mockReturnValue(config);
   vi.mocked(readCartId).mockResolvedValue("gid://shopify/Cart/c1-abc");
   vi.mocked(fetchCart).mockResolvedValue(cart());
+  vi.mocked(getShippingSettings).mockResolvedValue(shippingDefaults);
   vi.mocked(createRazorpayOrder).mockResolvedValue({
     id: "order_AAAAAA",
     amount: 180000,
@@ -85,13 +89,23 @@ describe("startPayment", () => {
   it("charges the amount Shopify computed for the bag, whatever the browser claims", async () => {
     const result = await startPayment({ ...address, total: 1, amountPaise: 100, lines: [{ price: "1.00" }] });
 
-    expect(result).toMatchObject({ ok: true, orderId: "order_AAAAAA", amountPaise: 180000, keyId: "rzp_test_abc" });
+    // The Razorpay stub echoes its own amount; what was asked of it is checked below.
+    expect(result).toMatchObject({ ok: true, orderId: "order_AAAAAA", keyId: "rzp_test_abc" });
     expect(createRazorpayOrder).toHaveBeenCalledWith(
       config,
       expect.objectContaining({
-        amountPaise: 180000,
-        notes: expect.objectContaining({ dd: "20000", dc: "SUMMER", sh: "0", nm: "Asha Rao", st: "MH" }),
+        // ₹1800 of goods plus the standard shipping charge.
+        amountPaise: 188900,
+        notes: expect.objectContaining({ dd: "20000", dc: "SUMMER", sh: "8900", nm: "Asha Rao", st: "MH" }),
       }),
+    );
+  });
+
+  it("charges the remote rate for the address the shopper gave", async () => {
+    await startPayment({ ...address, state: "AS", pin: "781001" });
+    expect(createRazorpayOrder).toHaveBeenCalledWith(
+      config,
+      expect.objectContaining({ amountPaise: 192000, notes: expect.objectContaining({ sh: "12000" }) }),
     );
   });
 

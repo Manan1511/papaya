@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Cart } from "../shopify/schemas";
-import { priceBag, type ShippingRules } from "./pricing";
+import { type ShippingSettings, shippingDefaults } from "../shipping";
+import { priceBag } from "./pricing";
 
 const inr = (amount: string) => ({ amount, currencyCode: "INR" });
-const free: ShippingRules = { feePaise: 0, freeAbovePaise: null };
+const free: ShippingSettings = { ...shippingDefaults, standardFee: 0, remoteFee: 0, freeFrom: null };
 
 function cart(overrides: {
   subtotal?: string;
@@ -64,17 +65,28 @@ describe("priceBag", () => {
     expect(result).toMatchObject({ ok: true, bag: { discountCode: "", discountPaise: 0 } });
   });
 
-  it("adds the shipping fee to the charge", () => {
-    const result = priceBag(cart({}), { feePaise: 9900, freeAbovePaise: null });
-    expect(result).toMatchObject({ ok: true, bag: { shippingPaise: 9900, totalPaise: 209900 } });
+  it("adds the standard shipping charge", () => {
+    const result = priceBag(cart({}), shippingDefaults);
+    expect(result).toMatchObject({ ok: true, bag: { shippingPaise: 8900, totalPaise: 208900 } });
   });
 
-  it("waives the fee once the subtotal reaches the free-shipping threshold", () => {
-    const rules = { feePaise: 9900, freeAbovePaise: 200000 };
-    expect(priceBag(cart({}), rules)).toMatchObject({ ok: true, bag: { shippingPaise: 0, totalPaise: 200000 } });
-    expect(priceBag(cart({ subtotal: "1999.99", total: "1999.99" }), rules)).toMatchObject({
+  it("charges the remote rate by state or by the start of the PIN", () => {
+    const remote = { ok: true, bag: { shippingPaise: 12000, totalPaise: 212000 } };
+    expect(priceBag(cart({}), shippingDefaults, { state: "AS", pin: "781001" })).toMatchObject(remote);
+    const byPin = { ...shippingDefaults, remotePins: ["1941"] };
+    expect(priceBag(cart({}), byPin, { state: "DL", pin: "194101" })).toMatchObject(remote);
+    expect(priceBag(cart({}), byPin, { state: "MH", pin: "400001" })).toMatchObject({ ok: true, bag: { shippingPaise: 8900 } });
+  });
+
+  it("ships free from the threshold up, remote places included", () => {
+    const at = cart({ subtotal: "2999.00", total: "2999.00" });
+    expect(priceBag(at, shippingDefaults, { state: "AS", pin: "781001" })).toMatchObject({
       ok: true,
-      bag: { shippingPaise: 9900 },
+      bag: { shippingPaise: 0, totalPaise: 299900 },
+    });
+    expect(priceBag(cart({ subtotal: "2998.99", total: "2998.99" }), shippingDefaults)).toMatchObject({
+      ok: true,
+      bag: { shippingPaise: 8900 },
     });
   });
 

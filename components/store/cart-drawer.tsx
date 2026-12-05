@@ -9,7 +9,7 @@ import { iconButtonClass } from "../ui/icon-button";
 import { CartContents, CartSummary } from "./cart-contents";
 
 // The bag trigger and a side drawer with the full bag. A native <dialog> handles focus and Escape.
-export function CartDrawer({ cart }: { cart: Cart | null }) {
+export function CartDrawer({ cart, freeFrom }: { cart: Cart | null; freeFrom: number | null }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const count = cart?.totalQuantity ?? 0;
@@ -72,7 +72,7 @@ export function CartDrawer({ cart }: { cart: Cart | null }) {
 
           {cart && count > 0 && (
             <div className="flex max-h-[55dvh] shrink-0 flex-col gap-4 overflow-y-auto border-t border-outline-variant/40 bg-surface-container-low p-margin-mobile">
-              <CartSummary cart={cart} />
+              <CartSummary cart={cart} freeFrom={freeFrom} />
               <Link href="/cart" onClick={close} className="link-underline self-center font-label text-label-md text-secondary">
                 View full bag
               </Link>

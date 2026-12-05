@@ -41,7 +41,9 @@ Payments are captured automatically when Razorpay's auto-capture is on. If it is
 
 ## Shipping
 
-`SHIPPING_FEE_INR` in `lib/content/site.ts` is the flat shipping charge and is **0**, so shipping is free until you set it. `FREE_SHIPPING_THRESHOLD_INR` waives the fee above that subtotal.
+Set the charges in the admin under Shipping: the standard charge, the charge for remote locations, the subtotal from which shipping is free, and which states or PIN codes count as remote. Saving takes effect at once. Until something is saved, the store charges ₹89, ₹120 for remote locations, and nothing from ₹2999 (`shippingDefaults` in `lib/shipping.ts`).
+
+This checkout is the store's own, so the rates under Shopify's Shipping and delivery settings don't apply to it. The settings are stored in Shopify as an app metaobject of type `store_settings`, which `scripts/setup-metaobjects.mjs` creates.
 
 ## Not covered yet
 

@@ -8,7 +8,7 @@ import { ReviewDialog } from "../../../../components/store/review-dialog";
 import { Container } from "../../../../components/ui/container";
 import { Grid } from "../../../../components/ui/grid";
 import { formatPrice } from "../../../../lib/format";
-import { FREE_SHIPPING_THRESHOLD_INR } from "../../../../lib/content/site";
+import { getShippingSettings } from "../../../../lib/cms/shipping";
 import { getProduct, getProductAttributes } from "../../../../lib/shopify/catalog";
 import { galleryItems } from "../../../../lib/shopify/gallery";
 
@@ -38,6 +38,7 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
   const compareAt = product.compareAtPriceRange.minVariantPrice;
   const showCompare = Number(compareAt.amount) > Number(price.amount);
   const attributes = await getProductAttributes(product.id).catch(() => []);
+  const freeFrom = await getShippingSettings().then((settings) => settings.freeFrom, () => null);
   const careTips = product.careTips?.value?.trim();
   const related = product.completeTheLook?.references.nodes ?? [];
 
@@ -106,10 +107,9 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
             optionName={product.options[0]?.name ?? null}
           />
 
-          {FREE_SHIPPING_THRESHOLD_INR !== null && (
+          {freeFrom !== null && (
             <p className="font-body text-body-md text-on-surface-variant">
-              Free shipping on orders over{" "}
-              {formatPrice({ amount: String(FREE_SHIPPING_THRESHOLD_INR), currencyCode: "INR" })}.
+              Free shipping on orders of {formatPrice({ amount: String(freeFrom), currencyCode: "INR" })} and above.
             </p>
           )}
 

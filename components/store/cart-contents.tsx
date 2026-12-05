@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useActionState } from "react";
 import { applyDiscount, type CartState, updateCartLine } from "../../lib/cart/actions";
-import { FREE_SHIPPING_THRESHOLD_INR } from "../../lib/content/site";
 import { formatPrice } from "../../lib/format";
 import type { Cart } from "../../lib/shopify/schemas";
 import { Button, ButtonLink, buttonClass } from "../ui/button";
@@ -129,12 +128,12 @@ export function CartContents({ cart }: { cart: Cart | null }) {
 }
 
 // Totals and checkout. The drawer pins this to its bottom edge; the bag page sets it in a side column.
-export function CartSummary({ cart }: { cart: Cart | null }) {
+export function CartSummary({ cart, freeFrom }: { cart: Cart | null; freeFrom: number | null }) {
   if (!cart || cart.lines.nodes.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-4">
-      <FreeShippingBar subtotal={cart.cost.subtotalAmount} threshold={FREE_SHIPPING_THRESHOLD_INR} />
+      <FreeShippingBar subtotal={cart.cost.subtotalAmount} threshold={freeFrom} />
       <dl className="flex flex-col gap-2 font-body text-body-md text-on-surface">
         <div className="flex justify-between">
           <dt>Subtotal</dt>
