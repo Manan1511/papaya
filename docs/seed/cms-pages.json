@@ -240,7 +240,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Shipping charges apply to all orders. The fee is shown at checkout before you complete your purchase."
+              "text": "Standard shipping is ₹89, shipping to remote locations is ₹120, and shipping is free on orders of ₹2,999 and above. The charge is shown at checkout before you complete your purchase."
             }
           ]
         },
@@ -772,7 +772,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Yes, shipping charges apply to all orders. The applicable shipping fee will be displayed at checkout before you complete your purchase."
+              "text": "Standard shipping is ₹89, shipping to remote locations is ₹120, and shipping is free on orders of ₹2,999 and above. The charge is shown at checkout before you complete your purchase."
             }
           ]
         },
