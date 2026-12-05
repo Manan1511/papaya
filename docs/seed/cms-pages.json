@@ -784,6 +784,27 @@
           "content": [
             {
               "type": "text",
+              "text": "Which areas count as remote?"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The north-eastern states, Jammu and Kashmir, Ladakh, the Andaman and Nicobar Islands and Lakshadweep."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
               "text": "Do you offer Cash on Delivery (COD)?"
             }
           ]
