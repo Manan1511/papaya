@@ -104,7 +104,6 @@ function orderInput(draft: OrderDraft, charge: Charge, shape: Shape) {
     ],
     tags: [paymentTag(charge.razorpayOrderId), "razorpay", ...(charge.testMode ? ["razorpay-test"] : [])],
     note: `Razorpay payment ${charge.paymentId}`,
-    sourceName: "web",
     test: charge.testMode,
   };
 }
