@@ -14,8 +14,9 @@ describe("drawingFor", () => {
     expect(drawingFor("Everyday Minimal Jewellery")).toBe("minimal");
   });
 
-  it("has no drawing for a name it doesn't know", () => {
-    expect(drawingFor("The Amalfi Edit")).toBeNull();
-    expect(drawingFor("Spring Offers")).toBeNull();
+  it("draws tie-up styles, and a charm for a name it doesn't know", () => {
+    expect(drawingFor("Tie Me Three")).toBe("tie");
+    expect(drawingFor("Scarf Necklaces")).toBe("tie");
+    expect(drawingFor("The Amalfi Edit")).toBe("charm");
   });
 });

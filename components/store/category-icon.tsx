@@ -72,12 +72,32 @@ const drawings = {
       <circle cx="24" cy="36" r="5" className={orange} />
     </>
   ),
+  // A cord necklace tied in a bow, for tie-up, scarf and cord styles.
+  tie: (
+    <>
+      <path d="M10 6c2 12 7 19 14 21 7-2 12-9 14-21" />
+      <path d="M24 27c-5-4-11-3-11 1s6 4 11-1c5 5 11 5 11 1s-6-5-11-1Z" className={orange} />
+      <path d="m22 29-4 12M26 29l4 12" />
+      {beads([[18, 41], [30, 41]])}
+    </>
+  ),
+  // A single charm on a chain, for any collection without a drawing of its own.
+  charm: (
+    <>
+      <path d="M11 6c0 12 6 18 13 18s13-6 13-18" />
+      {beads([[13.5, 15], [34.5, 15]])}
+      <path d="M24 24v3" />
+      <path d="m24 27 7 7-7 9-7-9 7-7Z" className={orange} />
+      <path d="M17 34h14" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type CategoryDrawing = keyof typeof drawings;
 
 // Which drawing suits a collection, judged by its name. "Earrings" is tried before "rings", and a
-// style ("long", "minimal") before the kind of piece. Null when nothing fits.
+// style ("long", "minimal") before the kind of piece. A collection that matches none gets the charm,
+// so every icon is a drawing.
 const matches: [RegExp, CategoryDrawing][] = [
   [/earring/, "earrings"],
   [/bracelet|bangle/, "bracelet"],
@@ -85,12 +105,13 @@ const matches: [RegExp, CategoryDrawing][] = [
   [/\brings?\b/, "ring"],
   [/\blong\b/, "long"],
   [/minimal|everyday/, "minimal"],
+  [/\btie|scarf|knot|cord/, "tie"],
   [/necklace|chain|choker/, "necklace"],
 ];
 
-export function drawingFor(title: string): CategoryDrawing | null {
+export function drawingFor(title: string): CategoryDrawing {
   const name = title.toLowerCase();
-  return matches.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+  return matches.find(([pattern]) => pattern.test(name))?.[1] ?? "charm";
 }
 
 export function CategoryIcon({ drawing }: { drawing: CategoryDrawing }) {
