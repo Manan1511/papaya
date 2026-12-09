@@ -1,6 +1,7 @@
 // Shipping charges: what the store ships with until the admin saves its own, and the rules checkout and
 // the storefront share. Safe to import from the browser.
 import { z } from "zod";
+import { formatPrice } from "./format";
 
 const rupees = z.number().int("Use whole rupees").min(0, "A charge can't be negative").max(100_000, "That charge is too high");
 
@@ -19,10 +20,11 @@ export const shippingSettingsSchema = z.object({
 
 export type ShippingSettings = z.infer<typeof shippingSettingsSchema>;
 
+// Shipping is free on every order until the admin sets charges.
 export const shippingDefaults: ShippingSettings = {
-  standardFee: 89,
-  remoteFee: 120,
-  freeFrom: 2999,
+  standardFee: 0,
+  remoteFee: 0,
+  freeFrom: null,
   // The north-eastern states, Jammu and Kashmir, Ladakh and the island territories.
   remoteStates: ["AN", "AR", "AS", "JK", "LA", "LD", "ML", "MN", "MZ", "NL", "SK", "TR"],
   remotePins: [],
@@ -40,6 +42,15 @@ export function shippingCharge(settings: ShippingSettings, subtotalPaise: number
   if (settings.freeFrom !== null && subtotalPaise >= settings.freeFrom * 100) return 0;
   const remote = destination !== undefined && isRemote(settings, destination);
   return (remote ? settings.remoteFee : settings.standardFee) * 100;
+}
+
+// The one-line promise under the buy button, or null when shipping is charged with no free tier.
+export function shippingNote(settings: ShippingSettings): string | null {
+  if (settings.standardFee === 0 && settings.remoteFee === 0) return "Free shipping on every order.";
+  if (settings.freeFrom !== null) {
+    return `Free shipping on orders of ${formatPrice({ amount: String(settings.freeFrom), currencyCode: "INR" })} and above.`;
+  }
+  return null;
 }
 
 // How far a subtotal is from free shipping. Null when no threshold is set.

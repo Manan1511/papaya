@@ -9,7 +9,7 @@ import { EntryMessage } from "./entry-actions";
 import { Field, fieldClass, Panel } from "./ui";
 
 // The wording around one of the public forms, and the switch that opens or closes it.
-export function WordingForm({ section, settings }: { section: "contact" | "reviews"; settings: FormsSettings }) {
+export function WordingForm({ section, settings }: { section: "contact" | "reviews" | "product"; settings: FormsSettings }) {
   const [state, action, pending] = useActionState(saveWording, {} as WordingState);
 
   // Submitted by hand, so React doesn't put the boxes back to what they were when the page loaded.
@@ -40,7 +40,18 @@ export function WordingForm({ section, settings }: { section: "contact" | "revie
     <form onSubmit={submit}>
       <input type="hidden" name="section" value={section} />
       <Panel title="Wording on the site">
-        {section === "contact" ? (
+        {section === "product" ? (
+          <>
+            <p className="font-body text-label-md text-on-surface-variant">
+              The dropdowns under the buy button on every product page. Leave a dropdown's text empty to hide it. Keep the
+              shipping text in step with the charges on the Shipping page.
+            </p>
+            {input("productShippingTitle", "Shipping dropdown title", 60)}
+            {area("productShippingNote", "Shipping dropdown text", settings.productShippingNote, 6)}
+            {input("productFounderTitle", "Founder dropdown title", 60)}
+            {area("productFounderNote", "Founder dropdown text", settings.productFounderNote, 6)}
+          </>
+        ) : section === "contact" ? (
           <>
             {toggle("contactOpen", "Show the contact form")}
             {input("contactTitle", "Page title", 120)}

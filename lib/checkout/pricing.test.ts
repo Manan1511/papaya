@@ -5,6 +5,8 @@ import { priceBag } from "./pricing";
 
 const inr = (amount: string) => ({ amount, currencyCode: "INR" });
 const free: ShippingSettings = { ...shippingDefaults, standardFee: 0, remoteFee: 0, freeFrom: null };
+// Charges for the tests that need some: ₹89, ₹120 for remote places, free from ₹2,999.
+const paid: ShippingSettings = { ...shippingDefaults, standardFee: 89, remoteFee: 120, freeFrom: 2999 };
 
 function cart(overrides: {
   subtotal?: string;
@@ -66,25 +68,25 @@ describe("priceBag", () => {
   });
 
   it("adds the standard shipping charge", () => {
-    const result = priceBag(cart({}), shippingDefaults);
+    const result = priceBag(cart({}), paid);
     expect(result).toMatchObject({ ok: true, bag: { shippingPaise: 8900, totalPaise: 208900 } });
   });
 
   it("charges the remote rate by state or by the start of the PIN", () => {
     const remote = { ok: true, bag: { shippingPaise: 12000, totalPaise: 212000 } };
-    expect(priceBag(cart({}), shippingDefaults, { state: "AS", pin: "781001" })).toMatchObject(remote);
-    const byPin = { ...shippingDefaults, remotePins: ["1941"] };
+    expect(priceBag(cart({}), paid, { state: "AS", pin: "781001" })).toMatchObject(remote);
+    const byPin = { ...paid, remotePins: ["1941"] };
     expect(priceBag(cart({}), byPin, { state: "DL", pin: "194101" })).toMatchObject(remote);
     expect(priceBag(cart({}), byPin, { state: "MH", pin: "400001" })).toMatchObject({ ok: true, bag: { shippingPaise: 8900 } });
   });
 
   it("ships free from the threshold up, remote places included", () => {
     const at = cart({ subtotal: "2999.00", total: "2999.00" });
-    expect(priceBag(at, shippingDefaults, { state: "AS", pin: "781001" })).toMatchObject({
+    expect(priceBag(at, paid, { state: "AS", pin: "781001" })).toMatchObject({
       ok: true,
       bag: { shippingPaise: 0, totalPaise: 299900 },
     });
-    expect(priceBag(cart({ subtotal: "2998.99", total: "2998.99" }), shippingDefaults)).toMatchObject({
+    expect(priceBag(cart({ subtotal: "2998.99", total: "2998.99" }), paid)).toMatchObject({
       ok: true,
       bag: { shippingPaise: 8900 },
     });

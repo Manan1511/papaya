@@ -18,6 +18,12 @@ export const formsSettingsSchema = z.object({
   reviewsIntro: text(400),
   reviewsEmpty: required(200, "Add the text shown when there are no reviews"),
   reviewThanks: required(300, "Add the message shown after a review is sent"),
+  // The dropdowns under each product's buy button. A dropdown with no text is left out. Entries saved
+  // before these existed read as the shipped wording.
+  productShippingTitle: text(60).default("Shipping information"),
+  productShippingNote: text(1500).default("Shipping is free on every order, with no minimum.\n\nOrders are generally dispatched within 5–7 business days. Delivery time after dispatch depends on your location and the courier partner, and we share tracking details once your order has shipped.\n\nWe ship within India only."),
+  productFounderTitle: text(60).default("Founder's note"),
+  productFounderNote: text(1500).default("A little note from the founder ♡\n\nEvery piece at Papaya is chosen with love, keeping in mind the little details that make jewellery special. I hope this one finds its way into your everyday favourites and becomes a piece you keep reaching for."),
 });
 
 export type FormsSettings = z.infer<typeof formsSettingsSchema>;
@@ -35,6 +41,10 @@ export const formsDefaults: FormsSettings = {
   reviewsIntro: "See how the community is shining bright with Papaya jewellery.",
   reviewsEmpty: "No reviews yet. Leave one from any product page.",
   reviewThanks: "Thank you! Your review will appear once we've read it.",
+  productShippingTitle: "Shipping information",
+  productShippingNote: "Shipping is free on every order, with no minimum.\n\nOrders are generally dispatched within 5–7 business days. Delivery time after dispatch depends on your location and the courier partner, and we share tracking details once your order has shipped.\n\nWe ship within India only.",
+  productFounderTitle: "Founder's note",
+  productFounderNote: "A little note from the founder ♡\n\nEvery piece at Papaya is chosen with love, keeping in mind the little details that make jewellery special. I hope this one finds its way into your everyday favourites and becomes a piece you keep reaching for.",
 };
 
 const email = z.string().trim().toLowerCase().max(100).pipe(z.email("Enter a valid email address."));

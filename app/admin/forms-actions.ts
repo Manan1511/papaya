@@ -12,34 +12,48 @@ import { firstIssue, readText } from "./form-data";
 
 export type WordingState = { error?: string; message?: string };
 
-// Each admin page edits its own half of the wording; the other half is kept as it is. Saving takes
-// effect at once.
+// The fields one admin page edits; the rest of the wording is kept as it is.
+function changesFor(formData: FormData) {
+  const section = readText(formData, "section");
+
+  if (section === "product") {
+    return {
+      productShippingTitle: readText(formData, "productShippingTitle"),
+      productShippingNote: readText(formData, "productShippingNote"),
+      productFounderTitle: readText(formData, "productFounderTitle"),
+      productFounderNote: readText(formData, "productFounderNote"),
+    };
+  }
+  if (section === "reviews") {
+    return {
+      reviewsOpen: formData.get("reviewsOpen") === "on",
+      reviewsTitle: readText(formData, "reviewsTitle"),
+      reviewsIntro: readText(formData, "reviewsIntro"),
+      reviewsEmpty: readText(formData, "reviewsEmpty"),
+      reviewThanks: readText(formData, "reviewThanks"),
+    };
+  }
+  return {
+    contactOpen: formData.get("contactOpen") === "on",
+    contactTitle: readText(formData, "contactTitle"),
+    contactIntro: readText(formData, "contactIntro"),
+    contactEmail: readText(formData, "contactEmail").trim(),
+    contactPhone: readText(formData, "contactPhone"),
+    contactTopics: readText(formData, "contactTopics")
+      .split("\n")
+      .map((topic) => topic.trim())
+      .filter(Boolean),
+    contactThanks: readText(formData, "contactThanks"),
+  };
+}
+
+// Saving takes effect at once.
 export async function saveWording(_previous: WordingState, formData: FormData): Promise<WordingState> {
   await requireAdmin();
 
   const entry = await ensureFormsEntry();
   const current = entry.published ?? entry.draft;
-  const changes =
-    readText(formData, "section") === "reviews"
-      ? {
-          reviewsOpen: formData.get("reviewsOpen") === "on",
-          reviewsTitle: readText(formData, "reviewsTitle"),
-          reviewsIntro: readText(formData, "reviewsIntro"),
-          reviewsEmpty: readText(formData, "reviewsEmpty"),
-          reviewThanks: readText(formData, "reviewThanks"),
-        }
-      : {
-          contactOpen: formData.get("contactOpen") === "on",
-          contactTitle: readText(formData, "contactTitle"),
-          contactIntro: readText(formData, "contactIntro"),
-          contactEmail: readText(formData, "contactEmail").trim(),
-          contactPhone: readText(formData, "contactPhone"),
-          contactTopics: readText(formData, "contactTopics")
-            .split("\n")
-            .map((topic) => topic.trim())
-            .filter(Boolean),
-          contactThanks: readText(formData, "contactThanks"),
-        };
+  const changes = changesFor(formData);
 
   const settings = formsSettingsSchema.safeParse({ ...current, ...changes });
   if (!settings.success) return { error: firstIssue(settings.error) };

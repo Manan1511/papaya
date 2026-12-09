@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToBagForm } from "../../../../components/store/add-to-bag-form";
 import { ProductCard } from "../../../../components/store/product-card";
+import { InfoDropdowns } from "../../../../components/store/info-dropdowns";
 import { ProductGallery } from "../../../../components/store/product-gallery";
 import { ReviewCard, Stars } from "../../../../components/store/review-card";
 import { ReviewDialog } from "../../../../components/store/review-dialog";
@@ -13,6 +14,7 @@ import { getFormsSettings } from "../../../../lib/cms/forms";
 import { getShippingSettings } from "../../../../lib/cms/shipping";
 import { SITE_NAME, SITE_URL } from "../../../../lib/content/site";
 import { averageRating } from "../../../../lib/forms";
+import { shippingNote } from "../../../../lib/shipping";
 import { getApprovedReviews } from "../../../../lib/submissions";
 import { getProduct, getProductAttributes } from "../../../../lib/shopify/catalog";
 import { galleryItems } from "../../../../lib/shopify/gallery";
@@ -46,7 +48,7 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
   const compareAt = product.compareAtPriceRange.minVariantPrice;
   const showCompare = Number(compareAt.amount) > Number(price.amount);
   const attributes = await getProductAttributes(product.id).catch(() => []);
-  const freeFrom = await getShippingSettings().then((settings) => settings.freeFrom, () => null);
+  const note = await getShippingSettings().then(shippingNote, () => null);
   const [forms, allReviews] = await Promise.all([getFormsSettings(), getApprovedReviews()]);
   const reviews = allReviews.filter((review) => review.product?.id === product.id);
   const average = averageRating(reviews);
@@ -143,15 +145,18 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
             optionName={product.options[0]?.name ?? null}
           />
 
-          {freeFrom !== null && (
-            <p className="font-body text-body-md text-on-surface-variant">
-              Free shipping on orders of {formatPrice({ amount: String(freeFrom), currencyCode: "INR" })} and above.
-            </p>
-          )}
+          {note && <p className="font-body text-body-md text-on-surface-variant">{note}</p>}
 
           <Link href="/pages/size-guide" className="link-underline w-fit font-label text-label-md text-secondary">
             Size guide
           </Link>
+
+          <InfoDropdowns
+            items={[
+              { title: forms.productShippingTitle, body: forms.productShippingNote },
+              { title: forms.productFounderTitle, body: forms.productFounderNote },
+            ]}
+          />
 
           {attributes.length > 0 && (
             <section aria-labelledby="product-details" className="space-y-2">

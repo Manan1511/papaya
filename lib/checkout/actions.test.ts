@@ -27,6 +27,9 @@ vi.mock("./finalize", async (importOriginal) => ({
   finalizePayment: vi.fn(),
 }));
 
+// Charges for these tests: ₹89, ₹120 for remote places, free from ₹2,999.
+const paid = { ...shippingDefaults, standardFee: 89, remoteFee: 120, freeFrom: 2999 };
+
 const config = { keyId: "rzp_test_abc", keySecret: "key-secret", webhookSecret: "hook", testMode: true };
 
 const address = {
@@ -74,7 +77,7 @@ beforeEach(() => {
   vi.mocked(getRazorpayConfig).mockReturnValue(config);
   vi.mocked(readCartId).mockResolvedValue("gid://shopify/Cart/c1-abc");
   vi.mocked(fetchCart).mockResolvedValue(cart());
-  vi.mocked(getShippingSettings).mockResolvedValue(shippingDefaults);
+  vi.mocked(getShippingSettings).mockResolvedValue(paid);
   vi.mocked(createRazorpayOrder).mockResolvedValue({
     id: "order_AAAAAA",
     amount: 180000,

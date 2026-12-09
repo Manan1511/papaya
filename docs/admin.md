@@ -41,6 +41,10 @@ Styled pictures on the homepage, in a carousel, that a shopper can buy as a set.
 
 Each stack gets its own page at `/stacks/<id>` with a Shop the Stack button, which adds one of each piece to the bag. A sold-out piece is left out, and a stack with no published pieces is hidden. The total is the sum of the product prices. For a bundle discount, create a discount code in Shopify.
 
+## Product page dropdowns
+
+Under Product page, edit the Shipping information and Founder's note dropdowns shown under the buy button on every product. Empty text hides a dropdown. Saving takes effect at once. Keep the shipping text in step with the charges under Shipping.
+
 ## Reviews and contact messages
 
 - Shoppers leave reviews on a product page. Each one waits under Reviews until you approve it. Only approved reviews show, with the name but never the email.

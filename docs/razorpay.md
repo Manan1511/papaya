@@ -41,7 +41,7 @@ Payments are captured automatically when Razorpay's auto-capture is on. If it is
 
 ## Shipping
 
-Set the charges in the admin under Shipping: the standard charge, the charge for remote locations, the subtotal from which shipping is free, and which states or PIN codes count as remote. Saving takes effect at once. Until something is saved, the store charges ₹89, ₹120 for remote locations, and nothing from ₹2999 (`shippingDefaults` in `lib/shipping.ts`).
+Set the charges in the admin under Shipping: the standard charge, the charge for remote locations, the subtotal from which shipping is free, and which states or PIN codes count as remote. Saving takes effect at once. Shipping is currently free on every order: both charges are 0. Until something is saved, the store ships free too (`shippingDefaults` in `lib/shipping.ts`).
 
 This checkout is the store's own, so the rates under Shopify's Shipping and delivery settings don't apply to it. The settings are stored in Shopify as an app metaobject of type `store_settings`, which `scripts/setup-metaobjects.mjs` creates.
 

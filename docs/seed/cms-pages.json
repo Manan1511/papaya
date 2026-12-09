@@ -240,7 +240,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Standard shipping is ₹89, shipping to remote locations is ₹120, and shipping is free on orders of ₹2,999 and above. The charge is shown at checkout before you complete your purchase."
+              "text": "Shipping is free on every order, with no minimum purchase."
             }
           ]
         },
@@ -772,28 +772,7 @@
           "content": [
             {
               "type": "text",
-              "text": "Standard shipping is ₹89, shipping to remote locations is ₹120, and shipping is free on orders of ₹2,999 and above. The charge is shown at checkout before you complete your purchase."
-            }
-          ]
-        },
-        {
-          "type": "heading",
-          "attrs": {
-            "level": 3
-          },
-          "content": [
-            {
-              "type": "text",
-              "text": "Which areas count as remote?"
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "content": [
-            {
-              "type": "text",
-              "text": "The north-eastern states, Jammu and Kashmir, Ladakh, the Andaman and Nicobar Islands and Lakshadweep."
+              "text": "Shipping is free on every order, with no minimum purchase."
             }
           ]
         },
